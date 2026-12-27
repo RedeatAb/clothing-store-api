@@ -3,7 +3,8 @@ package org.yearup.service;
 import org.springframework.stereotype.Service;
 import org.yearup.models.Category;
 import org.yearup.repository.CategoryRepository;
-
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
@@ -25,8 +26,12 @@ public class CategoryService
 
     public Category getById(int categoryId)
     {
-        // get category by id
-        return null;
+        // Find category by ID or return a 404 error
+        //search using primary key
+        // throws an exception iif no category exists
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Category not found"));
     }
 
     public Category create(Category category)
