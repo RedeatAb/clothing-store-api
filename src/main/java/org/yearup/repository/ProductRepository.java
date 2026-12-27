@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Integer>
 {
+    // Retrieves all products belonging to a specific category
     List<Product> findByCategoryId(int categoryId);
 }

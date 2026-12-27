@@ -31,6 +31,7 @@ public class ProductService
                        .toList();
     }
 
+    // Retrieves all products associated with the given category
     public List<Product> listByCategoryId(int categoryId)
     {
         return productRepository.findByCategoryId(categoryId);
