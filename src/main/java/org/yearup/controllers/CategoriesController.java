@@ -48,10 +48,12 @@ public class CategoriesController
     }
 
     // add the appropriate annotation for a get action
+    // Handles GET requests for a specific category
+    @GetMapping("/{id}")
     public Category getById(@PathVariable int id)
     {
-        // get the category by id
-        return null;
+        // returns the category through the service
+        return categoryService.getById(id);
     }
 
     // the url to return all products in category 1 would look like this
