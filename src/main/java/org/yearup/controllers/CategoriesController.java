@@ -1,6 +1,8 @@
 package org.yearup.controllers;
 // control layer receives web requests
+
 import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,16 +18,25 @@ import java.util.List;
 @RestController
 //establish base url
 @RequestMapping("/categories")
-//allows cross-origin request like front-end
+//allows request from front-end
 @CrossOrigin
 
 public class CategoriesController
 {
+    //services handling business logic
     private CategoryService categoryService;
     private ProductService productService;
 
 
     // create an Autowired constructor to inject the categoryService and productService
+    //injects the services into controller
+    @Autowired
+    public CategoriesController(CategoryService categoryService,
+                                ProductService productService)
+    {
+        this.categoryService = categoryService;
+        this.productService = productService;
+    }
 
     // add the appropriate annotation for a get action
     public List<Category> getAll()
