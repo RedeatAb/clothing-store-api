@@ -37,6 +37,8 @@ public class CategoryService
     public Category create(Category category)
     {
         // Reset the ID to ensure a new category is created
+        //this prevents client-supplied ID from accidentally
+        // targeting an existing category.
         category.setCategoryId(0);
 
         // Save the new category to the database
