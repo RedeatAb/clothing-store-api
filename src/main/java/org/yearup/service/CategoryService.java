@@ -36,8 +36,11 @@ public class CategoryService
 
     public Category create(Category category)
     {
-        // create a new category
-        return null;
+        // Reset the ID to ensure a new category is created
+        category.setCategoryId(0);
+
+        // Save the new category to the database
+        return categoryRepository.save(category);
     }
 
     public Category update(int categoryId, Category category)
