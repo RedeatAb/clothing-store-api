@@ -39,10 +39,12 @@ public class CategoriesController
     }
 
     // add the appropriate annotation for a get action
+    //handles GET requests to /categories
+    @GetMapping
     public List<Category> getAll()
     {
-        // find and return all categories
-        return null;
+        // Retrieves all categories through the service
+        return categoryService.getAllCategories();
     }
 
     // add the appropriate annotation for a get action

@@ -18,7 +18,7 @@ public class CategoryService
 
     public List<Category> getAllCategories()
     {
-        // get all categories
+
         // get all categories from MySQL
         return categoryRepository.findAll();
     }
