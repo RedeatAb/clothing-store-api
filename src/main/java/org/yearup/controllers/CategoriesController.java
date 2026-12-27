@@ -1,5 +1,6 @@
 package org.yearup.controllers;
 // control layer receives web requests
+import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,6 +12,12 @@ import org.yearup.service.ProductService;
 
 import java.util.List;
 //adding the annotations
+// handles http request
+@RestController
+//establish base url
+@RequestMapping("/categories")
+//allows cross-origin request like front-end
+@CrossOrigin
 
 public class CategoriesController
 {
