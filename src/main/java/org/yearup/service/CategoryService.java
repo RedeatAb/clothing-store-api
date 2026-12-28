@@ -47,8 +47,16 @@ public class CategoryService
 
     public Category update(int categoryId, Category category)
     {
-        // update category and return the updated category
-        return null;
+        // Retrieve the existing category
+        Category existing = getById(categoryId);
+
+        // Update the category information
+        existing.setName(category.getName());
+        existing.setDescription(category.getDescription());
+
+        // Save the updated category
+        return categoryRepository.save(existing);
+
     }
 
     public void delete(int categoryId)
