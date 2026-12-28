@@ -50,7 +50,10 @@ public class ProductService
 
     public Product update(int productId, Product product)
     {
+        // Retrieve the existing product
         Product existing = productRepository.findById(productId).orElseThrow();
+
+        // Update product information
         existing.setName(product.getName());
         existing.setPrice(product.getPrice());
         existing.setCategoryId(product.getCategoryId());
@@ -58,6 +61,11 @@ public class ProductService
         existing.setSubCategory(product.getSubCategory());
         existing.setFeatured(product.isFeatured());
         existing.setImageUrl(product.getImageUrl());
+
+        // Update the product stock quantity
+        existing.setStock(product.getStock());
+
+        // Save the updated product
         return productRepository.save(existing);
     }
 
