@@ -61,6 +61,10 @@ public class CategoryService
 
     public void delete(int categoryId)
     {
-        // delete category
+        // Verify that the category exists
+        getById(categoryId);
+
+        // Delete the category from the database
+        categoryRepository.deleteById(categoryId);
     }
 }
