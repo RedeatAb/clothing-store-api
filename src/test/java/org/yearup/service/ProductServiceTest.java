@@ -9,6 +9,9 @@ import org.mockito.Mock;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.junit.jupiter.api.extension.ExtendWith;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 // Product model and repository
 import org.yearup.models.Product;
@@ -26,4 +29,81 @@ class ProductServiceTest
 
     @InjectMocks // Injects the mock into the service
     private ProductService productService;
+    @Test // Marks this method as a unit test
+    void search_shouldReturnFeaturedAndNonFeaturedProducts()
+    {
+        // ARRANGE
+
+        // Create a featured product
+        Product featured = new Product();
+        featured.setProductId(1);
+        featured.setName("Hoodie");
+        featured.setPrice(new BigDecimal("89.99"));
+        featured.setFeatured(true);
+
+        // Create a non-featured product
+        Product nonFeatured = new Product();
+        nonFeatured.setProductId(2);
+        nonFeatured.setName("T-Shirt");
+        nonFeatured.setPrice(new BigDecimal("29.99"));
+        nonFeatured.setFeatured(false);
+
+        // Simulate the repository returning both products
+        when(productRepository.findAll())
+                .thenReturn(List.of(featured, nonFeatured));
+
+        // ACT
+
+        // Search without any filters
+        List<Product> results = productService.search(
+                null, null, null, null);
+
+        // ASSERT
+
+        // Verify that two products are returned
+        assertEquals(2, results.size());
+
+        // Verify that both products are included
+        assertTrue(results.contains(featured));
+        assertTrue(results.contains(nonFeatured));
+
+        // Verify that the repository was called
+        verify(productRepository).findAll();
+    }
+    @Test
+    void search_shouldFilterByMinimumPrice()
+    {
+        // ARRANGE
+
+        // Create a cheaper product
+        Product cheap = new Product();
+        cheap.setProductId(1);
+        cheap.setPrice(new BigDecimal("20.00"));
+
+        // Create a more expensive product
+        Product expensive = new Product();
+        expensive.setProductId(2);
+        expensive.setPrice(new BigDecimal("80.00"));
+
+        // Simulate the repository results
+        when(productRepository.findAll())
+                .thenReturn(List.of(cheap, expensive));
+
+        // ACT
+
+        // Search for products costing $50 or more
+        List<Product> results = productService.search(
+                null, new BigDecimal("50.00"), null, null);
+
+        // ASSERT
+
+        // Verify only one product is returned
+        assertEquals(1, results.size());
+
+        // Verify the correct product is returned
+        assertTrue(results.contains(expensive));
+
+        // Verify the cheaper product is excluded
+        assertFalse(results.contains(cheap));
+    }
 }
