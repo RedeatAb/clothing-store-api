@@ -106,4 +106,46 @@ class ProductServiceTest
         // Verify the cheaper product is excluded
         assertFalse(results.contains(cheap));
     }
+    @Test
+    void search_shouldFilterByMaximumPrice()
+    {
+        // ARRANGE
+
+        // Create a cheaper product
+        Product cheap = new Product();
+        cheap.setProductId(1);
+        cheap.setPrice(new BigDecimal("20.00"));
+
+        // Create a product at the maximum price
+        Product affordable = new Product();
+        affordable.setProductId(2);
+        affordable.setPrice(new BigDecimal("50.00"));
+
+        // Create an expensive product
+        Product expensive = new Product();
+        expensive.setProductId(3);
+        expensive.setPrice(new BigDecimal("80.00"));
+
+        // Simulate repository results
+        when(productRepository.findAll())
+                .thenReturn(List.of(cheap, affordable, expensive));
+
+        // ACT
+
+        // Search for products costing $50 or less
+        List<Product> results = productService.search(
+                null, null, new BigDecimal("50.00"), null);
+
+        // ASSERT
+
+        // Verify two products are returned
+        assertEquals(2, results.size());
+
+        // Verify affordable products are included
+        assertTrue(results.contains(cheap));
+        assertTrue(results.contains(affordable));
+
+        // Verify expensive product is excluded
+        assertFalse(results.contains(expensive));
+    }
 }
