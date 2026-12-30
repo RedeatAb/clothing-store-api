@@ -30,4 +30,19 @@ public class ProfileController {
         // Assigns the user service
         this.userService = userService;
     }
+    @GetMapping // Handles GET requests
+    public Profile getProfile(Principal principal)
+    {
+        // Gets the logged-in username
+        String userName = principal.getName();
+
+        // Finds the user in the database
+        User user = userService.getByUserName(userName);
+
+        // Gets the user's ID
+        int userId = user.getId();
+
+        // Retrieves and returns the profile
+        return profileService.getByUserId(userId);
+    }
 }
