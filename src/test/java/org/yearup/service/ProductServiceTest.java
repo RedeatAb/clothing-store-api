@@ -190,4 +190,46 @@ class ProductServiceTest
         // Verify findAll was not called
         verify(productRepository, never()).findAll();
     }
+    @Test
+    void search_shouldFilterBySubCategory()
+    {
+        // ARRANGE
+
+        // Create a black hoodie
+        Product blackHoodie = new Product();
+        blackHoodie.setProductId(1);
+        blackHoodie.setSubCategory("Black");
+
+        // Create a black T-shirt
+        Product blackShirt = new Product();
+        blackShirt.setProductId(2);
+        blackShirt.setSubCategory("BLACK");
+
+        // Create a white hoodie
+        Product whiteHoodie = new Product();
+        whiteHoodie.setProductId(3);
+        whiteHoodie.setSubCategory("White");
+
+        // Simulate repository results
+        when(productRepository.findAll())
+                .thenReturn(List.of(blackHoodie, blackShirt, whiteHoodie));
+
+        // ACT
+
+        // Search for black clothing
+        List<Product> results = productService.search(
+                null, null, null, "black");
+
+        // ASSERT
+
+        // Verify two products are returned
+        assertEquals(2, results.size());
+
+        // Verify matching products are included
+        assertTrue(results.contains(blackHoodie));
+        assertTrue(results.contains(blackShirt));
+
+        // Verify non-matching product is excluded
+        assertFalse(results.contains(whiteHoodie));
+    }
 }
