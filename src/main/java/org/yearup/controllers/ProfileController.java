@@ -1,17 +1,27 @@
 
 // Defines the controller package
 package org.yearup.controllers;
+
+// Enables authorization checks
+import org.springframework.security.access.prepost.PreAuthorize;
+
 // Imports REST annotations
 import org.springframework.web.bind.annotation.*;
+
 // Imports the profile and user models
 import org.yearup.models.Profile;
 import org.yearup.models.User;
+
 // Imports the required services
 import org.yearup.service.ProfileService;
 import org.yearup.service.UserService;
 
 // Provides the authenticated user's identity
 import java.security.Principal;
+@RestController // Makes this a REST controller
+@RequestMapping("/profile") // Sets the base URL
+@CrossOrigin // Allows cross-origin requests
+@PreAuthorize("isAuthenticated()") // Requires login
 
 public class ProfileController {
     // Handles profile business logic
