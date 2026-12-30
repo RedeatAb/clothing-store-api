@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+//class represents an individual product inside the shopping cart response.
 
 public class ShoppingCartItem
 {
