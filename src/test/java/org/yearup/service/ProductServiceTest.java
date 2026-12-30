@@ -148,4 +148,46 @@ class ProductServiceTest
         // Verify expensive product is excluded
         assertFalse(results.contains(expensive));
     }
+    @Test
+    void search_shouldFilterByCategory()
+    {
+        // ARRANGE
+
+        // Create the first hoodie
+        Product hoodie1 = new Product();
+        hoodie1.setProductId(1);
+        hoodie1.setCategoryId(1);
+        hoodie1.setName("Classic Hoodie");
+
+        // Create the second hoodie
+        Product hoodie2 = new Product();
+        hoodie2.setProductId(2);
+        hoodie2.setCategoryId(1);
+        hoodie2.setName("Champion Hoodie");
+
+        // Simulate products belonging to category 1
+        when(productRepository.findByCategoryId(1))
+                .thenReturn(List.of(hoodie1, hoodie2));
+
+        // ACT
+
+        // Search for products in category 1
+        List<Product> results = productService.search(
+                1, null, null, null);
+
+        // ASSERT
+
+        // Verify two products are returned
+        assertEquals(2, results.size());
+
+        // Verify both products are included
+        assertTrue(results.contains(hoodie1));
+        assertTrue(results.contains(hoodie2));
+
+        // Verify the correct category query was called
+        verify(productRepository).findByCategoryId(1);
+
+        // Verify findAll was not called
+        verify(productRepository, never()).findAll();
+    }
 }
