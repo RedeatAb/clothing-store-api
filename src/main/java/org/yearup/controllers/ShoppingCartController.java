@@ -4,30 +4,52 @@ import org.yearup.models.ShoppingCart;
 import org.yearup.models.User;
 import org.yearup.service.ShoppingCartService;
 import org.yearup.service.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
 
 // convert this class to a REST controller
 // only logged in users should have access to these actions
+//Converts Java responses into JSON
+@RestController
+//Establishes the base URL
+@RequestMapping("/cart")
+//Allows cross-origin frontend requests
+@CrossOrigin
+//restricts access to logged-in users
+@PreAuthorize("isAuthenticated()")
+//Inject the required services
+
+
 public class ShoppingCartController
 {
     // a shopping cart controller depends on the service layer
     private ShoppingCartService shoppingCartService;
     private UserService userService;
 
-
-
-    // each method in this controller requires a Principal object as a parameter
+    // Inject the required services
+    public ShoppingCartController(
+            ShoppingCartService shoppingCartService,
+            UserService userService)
+    {
+        this.shoppingCartService = shoppingCartService;
+        this.userService = userService;
+    }
+    @GetMapping
     public ShoppingCart getCart(Principal principal)
     {
-        // get the currently logged in username
+        // Get the authenticated username
         String userName = principal.getName();
-        // find database user by username
+
+        // Find the user in the database
         User user = userService.getByUserName(userName);
+
+        // Retrieve the user's ID
         int userId = user.getId();
 
-        // use the shoppingCartService to get all items in the cart and return the cart
-        return null;
+        // Return the user's shopping cart
+        return shoppingCartService.getByUserId(userId);
     }
 
     // add a POST method to add a product to the cart - the url should be
