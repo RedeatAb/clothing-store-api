@@ -232,4 +232,44 @@ class ProductServiceTest
         // Verify non-matching product is excluded
         assertFalse(results.contains(whiteHoodie));
     }
+    @Test
+    void update_shouldUpdateProductStock()
+    {
+        // ARRANGE
+
+        // Create the existing product
+        Product existing = new Product();
+        existing.setProductId(1);
+        existing.setName("Classic Hoodie");
+        existing.setStock(25);
+
+        // Create the updated product
+        Product updated = new Product();
+        updated.setName("Classic Hoodie");
+        updated.setStock(50);
+
+        // Simulate finding the existing product
+        when(productRepository.findById(1))
+                .thenReturn(Optional.of(existing));
+
+        // Simulate saving the updated product
+        when(productRepository.save(existing))
+                .thenReturn(existing);
+
+        // ACT
+
+        // Update the product
+        Product result = productService.update(1, updated);
+
+        // ASSERT
+
+        // Verify the stock changed to 50
+        assertEquals(50, result.getStock());
+
+        // Verify the original product ID is preserved
+        assertEquals(1, result.getProductId());
+
+        // Verify the updated product was saved
+        verify(productRepository).save(existing);
+    }
 }
