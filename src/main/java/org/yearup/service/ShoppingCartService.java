@@ -8,6 +8,8 @@ import java.util.List;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCartItem;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 
 @Service
@@ -83,6 +85,8 @@ public class ShoppingCartService
         // Return the updated shopping cart
         return getByUserId(userId);
     }
+    //tells Spring to execute the method within
+    // a database transaction.
     @Transactional
     public ShoppingCart clearCart(int userId)
     {
@@ -93,5 +97,34 @@ public class ShoppingCartService
         return getByUserId(userId);
     }
 
-    // add additional methods here
+    // add additional methods
+    public ShoppingCart updateQuantity(int userId, int productId, int quantity)
+    {
+        // Find the existing product in the user's cart
+        CartItem cartItem = shoppingCartRepository
+                .findByUserIdAndProductId(userId, productId);
+
+        // Verify the product exists in the cart
+        if (cartItem == null)
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Product not found in cart");
+        }
+
+        // Prevent invalid quantities
+        if (quantity <= 0)
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Quantity must be greater than zero");
+        }
+
+        // Update the quantity
+        cartItem.setQuantity(quantity);
+
+        // Save the updated cart item
+        shoppingCartRepository.save(cartItem);
+
+        // Return the updated shopping cart
+        return getByUserId(userId);
+    }
 }
