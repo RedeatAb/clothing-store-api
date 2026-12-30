@@ -1,11 +1,14 @@
 package org.yearup.models;
 
 import jakarta.persistence.*;
-
+//maps java class to the profiles
 @Entity
 @Table(name = "profiles")
 public class Profile
+
 {
+    //the profile uses the existing user's ID as
+    //its primary key instead of generating a new one.
     @Id
     @Column(name = "user_id")
     private int userId;
