@@ -55,4 +55,21 @@ public class ProfileController {
         // Retrieves and returns the profile
         return profileService.getByUserId(userId);
     }
+    @PutMapping // Handles PUT requests
+    public Profile updateProfile(
+            @RequestBody Profile profile, // Converts JSON to Profile
+            Principal principal) // Identifies the logged-in user
+    {
+        // Gets the logged-in username
+        String userName = principal.getName();
+
+        // Finds the user in the database
+        User user = userService.getByUserName(userName);
+
+        // Gets the user's ID
+        int userId = user.getId();
+
+        // Updates and returns the profile
+        return profileService.update(userId, profile);
+    }
 }
