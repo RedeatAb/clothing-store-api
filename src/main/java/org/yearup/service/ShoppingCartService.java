@@ -7,6 +7,7 @@ import org.yearup.models.CartItem;
 import java.util.List;
 import org.yearup.models.Product;
 import org.yearup.models.ShoppingCartItem;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -80,6 +81,15 @@ public class ShoppingCartService
         shoppingCartRepository.save(cartItem);
 
         // Return the updated shopping cart
+        return getByUserId(userId);
+    }
+    @Transactional
+    public ShoppingCart clearCart(int userId)
+    {
+        // Delete all cart items belonging to the user
+        shoppingCartRepository.deleteByUserId(userId);
+
+        // Return the empty shopping cart
         return getByUserId(userId);
     }
 
