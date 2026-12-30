@@ -52,6 +52,36 @@ public class ShoppingCartService
 
         return cart;
     }
+    public ShoppingCart addProduct(int userId, int productId)
+    {
+        // Verify that the product exists
+        productService.getById(productId);
+
+        // Check if the product is already in the user's cart
+        CartItem cartItem = shoppingCartRepository
+                .findByUserIdAndProductId(userId, productId);
+       //Checks whether the product is already in the cart
+        if (cartItem != null)
+        {
+            // Increase the existing quantity
+            cartItem.setQuantity(cartItem.getQuantity() + 1);
+        }
+        //Creates a new database record
+        else
+        {
+            // Create a new cart item
+            cartItem = new CartItem();
+            cartItem.setUserId(userId);
+            cartItem.setProductId(productId);
+            cartItem.setQuantity(1);
+        }
+
+        // Save the cart item to the database
+        shoppingCartRepository.save(cartItem);
+
+        // Return the updated shopping cart
+        return getByUserId(userId);
+    }
 
     // add additional methods here
 }
