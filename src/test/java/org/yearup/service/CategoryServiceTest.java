@@ -126,4 +126,47 @@ class CategoryServiceTest
         // Verify the repository saved the category
         verify(categoryRepository).save(category);
     }
+    @Test
+    void update_shouldUpdateExistingCategory()
+    {
+        // ARRANGE
+
+        // Create the existing category
+        Category existing = new Category();
+        existing.setCategoryId(1);
+        existing.setName("Accessories");
+        existing.setDescription("Basic accessories");
+
+        // Create the updated category
+        Category updated = new Category();
+        updated.setName("Premium Accessories");
+        updated.setDescription("High-quality accessories");
+
+        // Simulate finding the existing category
+        when(categoryRepository.findById(1))
+                .thenReturn(Optional.of(existing));
+
+        // Simulate saving the updated category
+        when(categoryRepository.save(existing))
+                .thenReturn(existing);
+
+        // ACT
+
+        // Update category 1
+        Category result = categoryService.update(1, updated);
+
+        // ASSERT
+
+        // Verify the updated name
+        assertEquals("Premium Accessories", result.getName());
+
+        // Verify the updated description
+        assertEquals("High-quality accessories", result.getDescription());
+
+        // Verify the original ID is preserved
+        assertEquals(1, result.getCategoryId());
+
+        // Verify the repository saved the changes
+        verify(categoryRepository).save(existing);
+    }
 }
