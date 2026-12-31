@@ -86,4 +86,44 @@ class CategoryServiceTest
         // Verify the repository was called
         verify(categoryRepository).findById(1);
     }
+    @Test
+    void create_shouldSaveNewCategory()
+    {
+        // ARRANGE
+
+        // Create a new category
+        Category category = new Category();
+        category.setCategoryId(99);
+        category.setName("Accessories");
+        category.setDescription("Clothing accessories");
+
+        // Simulate the database-generated ID
+        Category savedCategory = new Category();
+        savedCategory.setCategoryId(8);
+        savedCategory.setName("Accessories");
+        savedCategory.setDescription("Clothing accessories");
+
+        // Simulate saving the category
+        when(categoryRepository.save(category))
+                .thenReturn(savedCategory);
+
+        // ACT
+
+        // Create the category
+        Category result = categoryService.create(category);
+
+        // ASSERT
+
+        // Verify the manually supplied ID was reset
+        assertEquals(0, category.getCategoryId());
+
+        // Verify the generated ID is returned
+        assertEquals(8, result.getCategoryId());
+
+        // Verify the category name
+        assertEquals("Accessories", result.getName());
+
+        // Verify the repository saved the category
+        verify(categoryRepository).save(category);
+    }
 }
