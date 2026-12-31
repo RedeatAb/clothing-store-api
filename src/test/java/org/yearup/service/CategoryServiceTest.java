@@ -7,6 +7,8 @@ import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.yearup.models.Category;
 import org.yearup.repository.CategoryRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -195,5 +197,33 @@ class CategoryServiceTest
 
         // Verify the correct category was deleted
         verify(categoryRepository).deleteById(1);
+    }
+    @Test
+    void getById_shouldThrowExceptionWhenCategoryNotFound()
+    {
+        // ARRANGE
+
+        // Simulate a category that does not exist
+        when(categoryRepository.findById(999))
+                .thenReturn(Optional.empty());
+
+        // ACT
+
+        // Capture the expected exception
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> categoryService.getById(999)
+        );
+
+        // ASSERT
+
+        // Verify the status code is 404
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Verify the exception message
+        assertEquals("Category not found", exception.getReason());
+
+        // Verify the repository was called
+        verify(categoryRepository).findById(999);
     }
 }
