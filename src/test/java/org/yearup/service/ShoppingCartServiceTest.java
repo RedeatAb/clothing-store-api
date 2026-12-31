@@ -132,4 +132,54 @@ class ShoppingCartServiceTest
                         item.getQuantity() == 1
         ));
     }
+    @Test
+    void addProduct_shouldIncreaseExistingQuantity()
+    {
+        // ARRANGE
+
+        // Create an existing cart item
+        CartItem existing = new CartItem();
+        existing.setUserId(1);
+        existing.setProductId(5);
+        existing.setQuantity(2);
+
+        // Create the associated product
+        Product product = new Product();
+        product.setProductId(5);
+        product.setPrice(new BigDecimal("25.00"));
+
+        // Simulate finding the product
+        when(productService.getById(5))
+                .thenReturn(product);
+
+        // Simulate finding an existing cart item
+        when(shoppingCartRepository.findByUserIdAndProductId(1, 5))
+                .thenReturn(existing);
+
+        // Simulate retrieving the updated cart
+        when(shoppingCartRepository.findByUserId(1))
+                .thenReturn(List.of(existing));
+
+        // ACT
+
+        // Add the same product again
+        ShoppingCart result = shoppingCartService.addProduct(1, 5);
+
+        // ASSERT
+
+        // Verify the existing quantity increased
+        assertEquals(3, existing.getQuantity());
+
+        // Verify there is only one distinct product
+        assertEquals(1, result.getItems().size());
+
+        // Verify the returned quantity
+        assertEquals(3, result.get(5).getQuantity());
+
+        // Verify the updated total
+        assertEquals(new BigDecimal("75.00"), result.getTotal());
+
+        // Verify the existing cart item was saved
+        verify(shoppingCartRepository).save(same(existing));
+    }
 }
