@@ -16,6 +16,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class ShoppingCartServiceTest
@@ -259,5 +261,43 @@ class ShoppingCartServiceTest
 
         // Verify the updated cart was retrieved
         verify(shoppingCartRepository).findByUserId(1);
+    }
+    @Test
+    void updateQuantity_shouldRejectInvalidQuantity()
+    {
+        // ARRANGE
+
+        // Create an existing cart item
+        CartItem existing = new CartItem();
+        existing.setUserId(1);
+        existing.setProductId(5);
+        existing.setQuantity(2);
+
+        // Simulate finding the existing cart item
+        when(shoppingCartRepository.findByUserIdAndProductId(1, 5))
+                .thenReturn(existing);
+
+        // ACT
+
+        // Attempt to update the quantity to zero
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> shoppingCartService.updateQuantity(1, 5, 0)
+        );
+
+        // ASSERT
+
+        // Verify the status code is 400
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+
+        // Verify the exception message
+        assertEquals("Quantity must be greater than zero",
+                exception.getReason());
+
+        // Verify the original quantity remains unchanged
+        assertEquals(2, existing.getQuantity());
+
+        // Verify the invalid quantity was never saved
+        verify(shoppingCartRepository, never()).save(any(CartItem.class));
     }
 }
