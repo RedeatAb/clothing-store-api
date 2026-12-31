@@ -169,4 +169,31 @@ class CategoryServiceTest
         // Verify the repository saved the changes
         verify(categoryRepository).save(existing);
     }
+    @Test
+    void delete_shouldDeleteExistingCategory()
+    {
+        // ARRANGE
+
+        // Create an existing category
+        Category category = new Category();
+        category.setCategoryId(1);
+        category.setName("Accessories");
+
+        // Simulate finding the category
+        when(categoryRepository.findById(1))
+                .thenReturn(Optional.of(category));
+
+        // ACT
+
+        // Delete category 1
+        categoryService.delete(1);
+
+        // ASSERT
+
+        // Verify the service checked if the category exists
+        verify(categoryRepository).findById(1);
+
+        // Verify the correct category was deleted
+        verify(categoryRepository).deleteById(1);
+    }
 }
