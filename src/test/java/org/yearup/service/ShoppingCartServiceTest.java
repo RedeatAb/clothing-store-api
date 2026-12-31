@@ -229,4 +229,35 @@ class ShoppingCartServiceTest
         // Verify the existing item was saved
         verify(shoppingCartRepository).save(existing);
     }
+    @Test
+    void clearCart_shouldRemoveAllCartItems()
+    {
+        // ARRANGE
+
+        // Simulate retrieving an empty cart after deletion
+        when(shoppingCartRepository.findByUserId(1))
+                .thenReturn(List.of());
+
+        // ACT
+
+        // Clear user 1's shopping cart
+        ShoppingCart result = shoppingCartService.clearCart(1);
+
+        // ASSERT
+
+        // Verify the cart is empty
+        assertTrue(result.getItems().isEmpty());
+
+        // Verify the number of products is zero
+        assertEquals(0, result.getItems().size());
+
+        // Verify the cart total is zero
+        assertEquals(BigDecimal.ZERO, result.getTotal());
+
+        // Verify all cart items for user 1 were deleted
+        verify(shoppingCartRepository).deleteByUserId(1);
+
+        // Verify the updated cart was retrieved
+        verify(shoppingCartRepository).findByUserId(1);
+    }
 }
