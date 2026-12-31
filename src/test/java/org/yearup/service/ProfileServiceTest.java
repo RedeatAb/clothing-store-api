@@ -95,4 +95,86 @@ class ProfileServiceTest
         // Verify the repository saved the profile
         verify(profileRepository).save(profile);
     }
+    @Test
+    void update_shouldUpdateExistingProfile()
+    {
+        // ARRANGE
+
+        // Create the existing profile
+        Profile existing = new Profile();
+        existing.setUserId(1);
+        existing.setFirstName("Jane");
+        existing.setLastName("Doe");
+
+        // Create the updated profile
+        Profile updated = new Profile();
+        updated.setUserId(99);
+        updated.setFirstName("Sarah");
+        updated.setLastName("Smith");
+        updated.setPhone("2145551234");
+        updated.setEmail("sarah@example.com");
+        updated.setAddress("123 Main Street");
+        updated.setCity("Dallas");
+        updated.setState("TX");
+        updated.setZip("75201");
+
+        // Simulate finding the existing profile
+        when(profileRepository.findById(1))
+                .thenReturn(Optional.of(existing));
+
+        // Simulate saving the updated profile
+        when(profileRepository.save(existing))
+                .thenReturn(existing);
+
+        // ACT
+
+        // Update user 1's profile
+        Profile result = profileService.update(1, updated);
+
+        // ASSERT
+
+        // Verify all eight fields were updated
+        assertEquals("Sarah", result.getFirstName());
+        assertEquals("Smith", result.getLastName());
+        assertEquals("2145551234", result.getPhone());
+        assertEquals("sarah@example.com", result.getEmail());
+        assertEquals("123 Main Street", result.getAddress());
+        assertEquals("Dallas", result.getCity());
+        assertEquals("TX", result.getState());
+        assertEquals("75201", result.getZip());
+
+        // Verify the original user ID is preserved
+        assertEquals(1, result.getUserId());
+
+        // Verify the repository saved the changes
+        verify(profileRepository).save(existing);
+    }
+    @Test
+    void getByUserId_shouldThrowExceptionWhenProfileNotFound()
+    {
+        // ARRANGE
+
+        // Simulate a nonexistent profile
+        when(profileRepository.findById(999))
+                .thenReturn(Optional.empty());
+
+        // ACT
+
+        // Capture the expected exception
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> profileService.getByUserId(999)
+        );
+
+        // ASSERT
+
+        // Verify the status code is 404
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+
+        // Verify the exception message
+        assertEquals("Profile not found", exception.getReason());
+
+        // Verify the repository was called
+        verify(profileRepository).findById(999);
+    }
 }
