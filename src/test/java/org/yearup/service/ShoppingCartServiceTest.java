@@ -182,4 +182,51 @@ class ShoppingCartServiceTest
         // Verify the existing cart item was saved
         verify(shoppingCartRepository).save(same(existing));
     }
+    @Test
+    void updateQuantity_shouldUpdateExistingQuantity()
+    {
+        // ARRANGE
+
+        // Create an existing cart item
+        CartItem existing = new CartItem();
+        existing.setUserId(1);
+        existing.setProductId(5);
+        existing.setQuantity(2);
+
+        // Create the associated product
+        Product product = new Product();
+        product.setProductId(5);
+        product.setPrice(new BigDecimal("25.00"));
+
+        // Simulate finding the existing cart item
+        when(shoppingCartRepository.findByUserIdAndProductId(1, 5))
+                .thenReturn(existing);
+
+        // Simulate retrieving the updated cart
+        when(shoppingCartRepository.findByUserId(1))
+                .thenReturn(List.of(existing));
+
+        // Simulate retrieving product details
+        when(productService.getById(5))
+                .thenReturn(product);
+
+        // ACT
+
+        // Change the quantity from 2 to 5
+        ShoppingCart result = shoppingCartService.updateQuantity(1, 5, 5);
+
+        // ASSERT
+
+        // Verify the existing quantity changed
+        assertEquals(5, existing.getQuantity());
+
+        // Verify the returned cart quantity
+        assertEquals(5, result.get(5).getQuantity());
+
+        // Verify the updated total
+        assertEquals(new BigDecimal("125.00"), result.getTotal());
+
+        // Verify the existing item was saved
+        verify(shoppingCartRepository).save(existing);
+    }
 }
