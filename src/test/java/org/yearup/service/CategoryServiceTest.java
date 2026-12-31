@@ -56,4 +56,34 @@ class CategoryServiceTest
         // Verify the repository was called
         verify(categoryRepository).findAll();
     }
+    @Test
+    void getById_shouldReturnCorrectCategory()
+    {
+        // ARRANGE
+
+        // Create a sample category
+        Category category = new Category();
+        category.setCategoryId(1);
+        category.setName("Hoodies");
+
+        // Simulate finding category 1
+        when(categoryRepository.findById(1))
+                .thenReturn(Optional.of(category));
+
+        // ACT
+
+        // Retrieve category by ID
+        Category result = categoryService.getById(1);
+
+        // ASSERT
+
+        // Verify the correct ID is returned
+        assertEquals(1, result.getCategoryId());
+
+        // Verify the correct name is returned
+        assertEquals("Hoodies", result.getName());
+
+        // Verify the repository was called
+        verify(categoryRepository).findById(1);
+    }
 }
