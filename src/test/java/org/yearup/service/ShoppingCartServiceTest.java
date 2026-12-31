@@ -80,4 +80,56 @@ class ShoppingCartServiceTest
         verify(shoppingCartRepository).findByUserId(1);
         verify(productService).getById(5);
     }
+    @Test
+    void addProduct_shouldAddNewProduct()
+    {
+        // ARRANGE
+
+        // Create the product to add
+        Product product = new Product();
+        product.setProductId(5);
+        product.setName("Classic Hoodie");
+        product.setPrice(new BigDecimal("25.00"));
+
+        // Create the expected cart item
+        CartItem cartItem = new CartItem();
+        cartItem.setUserId(1);
+        cartItem.setProductId(5);
+        cartItem.setQuantity(1);
+
+        // Simulate finding the product
+        when(productService.getById(5))
+                .thenReturn(product);
+
+        // Simulate the product not being in the cart
+        when(shoppingCartRepository.findByUserIdAndProductId(1, 5))
+                .thenReturn(null);
+
+        // Simulate retrieving the cart after saving
+        when(shoppingCartRepository.findByUserId(1))
+                .thenReturn(List.of(cartItem));
+
+        // ACT
+
+        // Add product 5 to user 1's cart
+        ShoppingCart result = shoppingCartService.addProduct(1, 5);
+
+        // ASSERT
+
+        // Verify the product is in the cart
+        assertTrue(result.contains(5));
+
+        // Verify the starting quantity
+        assertEquals(1, result.get(5).getQuantity());
+
+        // Verify the cart total
+        assertEquals(new BigDecimal("25.00"), result.getTotal());
+
+        // Verify the new cart item was saved correctly
+        verify(shoppingCartRepository).save(argThat(item ->
+                item.getUserId() == 1 &&
+                        item.getProductId() == 5 &&
+                        item.getQuantity() == 1
+        ));
+    }
 }
